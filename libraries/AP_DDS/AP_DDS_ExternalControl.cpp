@@ -5,15 +5,9 @@
 #include "AP_DDS_ExternalControl.h"
 #include "AP_DDS_Frames.h"
 #include <AP_AHRS/AP_AHRS.h>
-#include <AP_Math/quaternion.h>
 #include <AP_ExternalControl/AP_ExternalControl.h>
 
 // Yaw from quaternion ENU convention
-static float quat_to_yaw_enu(double qx, double qy, double qz, double qw)
-{
-    Quaternion q(static_cast<float>(qw), static_cast<float>(qx), static_cast<float>(qy), static_cast<float>(qz));
-    return q.get_euler_yaw();
-}
 
 bool AP_DDS_External_Control::handle_global_position_control(ardupilot_msgs_msg_GlobalPosition& cmd_pos)
 {
@@ -136,18 +130,17 @@ bool AP_DDS_External_Control::handle_local_position_control(ardupilot_msgs_msg_L
         Vector3f acceleration_ned;
         if (!acc_ignore) {
             acceleration_ned = Vector3f{
-                float(cmd_pos.accel.linear.y),
-                float(cmd_pos.accel.linear.x),
-                -float(cmd_pos.accel.linear.z)
+                float(cmd_pos.acceleration_or_force.linear.y),
+                float(cmd_pos.acceleration_or_force.linear.x),
+                -float(cmd_pos.acceleration_or_force.linear.z)
             };
         } else {
             acceleration_ned = Vector3f{NAN, NAN, NAN};
         }
 
-        float yaw_ned = yaw_ignore ? NAN : (M_PI_2 - quat_to_yaw_enu(
-                                                cmd_pos.pose.orientation.x, cmd_pos.pose.orientation.y,
-                                                cmd_pos.pose.orientation.z, cmd_pos.pose.orientation.w));
-        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.twist.angular.z);
+        float yaw_ned = yaw_ignore ? NAN : (M_PI_2 - cmd_pos.yaw);
+
+        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.yaw_rate);
 
         return external_control->set_local_position(pos_ned_m.tofloat(), velocity_ned, acceleration_ned, yaw_ned, yaw_rate_ned, false);
     }
@@ -194,19 +187,17 @@ bool AP_DDS_External_Control::handle_local_position_control(ardupilot_msgs_msg_L
         Vector3f acceleration_ned;
         if (!acc_ignore) {
             Vector3f acceleration_frd(
-                float(cmd_pos.accel.linear.x),
-                -float(cmd_pos.accel.linear.y),
-                -float(cmd_pos.accel.linear.z)
+                float(cmd_pos.acceleration_or_force.linear.x),
+                -float(cmd_pos.acceleration_or_force.linear.y),
+                -float(cmd_pos.acceleration_or_force.linear.z)
             );
             acceleration_ned = AP::ahrs().body_to_earth(acceleration_frd);
         } else {
             acceleration_ned = Vector3f{NAN, NAN, NAN};
         }
 
-        float yaw_ned = yaw_ignore ? NAN : -quat_to_yaw_enu(
-                            cmd_pos.pose.orientation.x, cmd_pos.pose.orientation.y,
-                            cmd_pos.pose.orientation.z, cmd_pos.pose.orientation.w);
-        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.twist.angular.z);
+        float yaw_ned = yaw_ignore ? NAN : -cmd_pos.yaw;
+        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.yaw_rate);
 
         return external_control->set_local_position(pos_ned_m.tofloat(), velocity_ned, acceleration_ned, yaw_ned, yaw_rate_ned, true);
     }
@@ -241,16 +232,14 @@ bool AP_DDS_External_Control::handle_local_position_control(ardupilot_msgs_msg_L
 
         Vector3f acceleration_ned;
         if (!acc_ignore) {
-            Vector2f acc_ned_xy = ahrs.body_to_earth2D(Vector2f(float(cmd_pos.accel.linear.x), float(cmd_pos.accel.linear.y)));
-            acceleration_ned = Vector3f(acc_ned_xy.x, acc_ned_xy.y, float(cmd_pos.accel.linear.z));
+            Vector2f acc_ned_xy = ahrs.body_to_earth2D(Vector2f(float(cmd_pos.acceleration_or_force.linear.x), float(cmd_pos.acceleration_or_force.linear.y)));
+            acceleration_ned = Vector3f(acc_ned_xy.x, acc_ned_xy.y, float(cmd_pos.acceleration_or_force.linear.z));
         } else {
             acceleration_ned = Vector3f{NAN, NAN, NAN};
         }
 
-        float yaw_ned = yaw_ignore ? NAN : -quat_to_yaw_enu(
-                            cmd_pos.pose.orientation.x, cmd_pos.pose.orientation.y,
-                            cmd_pos.pose.orientation.z, cmd_pos.pose.orientation.w);
-        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.twist.angular.z);
+        float yaw_ned = yaw_ignore ? NAN : -cmd_pos.yaw;
+        float yaw_rate_ned = yaw_rate_ignore ? NAN : -float(cmd_pos.yaw_rate);
 
         return external_control->set_local_position(pos_ned_m.tofloat(), velocity_ned, acceleration_ned, yaw_ned, yaw_rate_ned, true);
     }

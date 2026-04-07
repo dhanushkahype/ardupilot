@@ -2,7 +2,6 @@
 // with input from ardupilot_msgs/msg/LocalPosition.msg
 // generated code does not contain a copyright notice
 
-#include "geometry_msgs/msg/Accel.idl"
 #include "geometry_msgs/msg/Pose.idl"
 #include "geometry_msgs/msg/Twist.idl"
 #include "std_msgs/msg/Header.idl"
@@ -40,14 +39,12 @@ module ardupilot_msgs {
       "- \"base_link\": Body-fixed frame (FLU convention: x=Forward, y=Left, z=Up)")
     struct LocalPosition {
       std_msgs::msg::Header header;
-
       uint16 type_mask;
-
       geometry_msgs::msg::Pose pose;
-
       geometry_msgs::msg::Twist twist;
-
-      geometry_msgs::msg::Accel accel;
+      geometry_msgs::msg::Twist acceleration_or_force;
+      float yaw;
+      float yaw_rate;
     };
   };
 };
