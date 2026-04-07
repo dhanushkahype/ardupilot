@@ -2,6 +2,7 @@
 
 #if AP_DDS_ENABLED
 #include "ardupilot_msgs/msg/GlobalPosition.h"
+#include "ardupilot_msgs/msg/AttitudeTarget.h"
 #include "geometry_msgs/msg/TwistStamped.h"
 #include <AP_Arming/AP_Arming.h>
 #include <AP_Common/Location.h>
@@ -16,6 +17,7 @@ public:
     // REP-147 Goal Interface Global Position Control
     // https://ros.org/reps/rep-0147.html#goal-interface
     static bool handle_global_position_control(ardupilot_msgs_msg_GlobalPosition& cmd_pos);
+    static bool handle_attitude_control(ardupilot_msgs_msg_AttitudeTarget& cmd_att);
     static bool handle_velocity_control(geometry_msgs_msg_TwistStamped& cmd_vel);
 #if AP_DDS_LOCAL_POSE_CTRL_ENABLED
     static bool handle_local_position_control(ardupilot_msgs_msg_LocalPosition& cmd_pos);

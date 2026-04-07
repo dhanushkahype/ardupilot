@@ -24,12 +24,20 @@ public:
     virtual bool set_airspeed(const float airspeed) WARN_IF_UNUSED {
         return false;
     }
+
+    /*
+    sets attitude target
+    */
+    virtual bool set_attitude_target(Quaternion attitude_quat, Vector3f ang_vel_body, float thrust) WARN_IF_UNUSED {
+        return false;
+    }
+
     /*
       Set linear velocity and yaw rate. Pass NaN for yaw_rate_rads to not control yaw.
       Velocity is in earth frame, NED [m/s].
       Yaw is in earth frame, NED [rad/s].
      */
-    virtual bool set_linear_velocity_and_yaw_rate(const Vector3f &linear_velocity_ned_ms, float yaw_rate_rads) WARN_IF_UNUSED {
+    virtual bool set_linear_velocity_and_yaw_rate(const Vector3f &linear_velocity, float yaw_rate_rads) WARN_IF_UNUSED {
         return false;
     }
 
